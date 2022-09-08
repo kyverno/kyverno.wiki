@@ -7,6 +7,7 @@ Follow these steps to generate a release:
 - update `version` and `appVersion` in both [charts/kyverno/Chart.yaml](charts/kyverno/Chart.yaml) and [charts/kyverno-policies/Chart.yaml](charts/kyverno-policies/Chart.yaml), `appVersion` represents the default image tag
 - update label `app.kubernetes.io/version` in [config/release/labels.yaml](config/release/labels.yaml)
 - update image tag in [config/release/kustomization.yaml](config/release/kustomization.yaml)
+- run `make codegen-helm-crds`, it updates Kyverno CRDs schema definitions to the Helm chart
 - run `make release`, it writes the install.yaml to `config/install.yaml` and `config/release/install.yaml`
 - update release note in [CHANGELOG.md](https://github.com/kyverno/kyverno/blob/main/CHANGELOG.md) (optional)
 - check-in the changes and create a PR to merge to the upstream release branch
