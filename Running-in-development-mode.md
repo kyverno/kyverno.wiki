@@ -1,5 +1,7 @@
 ## Running in a development environment
 
+_Note: please refer to [DEVELOPMENT.md](https://github.com/kyverno/kyverno/blob/main/DEVELOPMENT.md) for 1.8+ development guidance._
+
 This page contains:
 - [Prerequisite](https://github.com/kyverno/kyverno/wiki/Running-in-development-mode#prerequisite)
 - [Build and run Kyverno locally on a KinD cluster](https://github.com/kyverno/kyverno/wiki/Running-in-development-mode#build-and-run-kyverno-locally-on-a-kind-cluster)
