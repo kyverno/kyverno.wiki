@@ -1,5 +1,5 @@
 * [Policies for Kubernetes resources](https://github.com/nirmata/kube-policy/wiki/Policies-for-Kubernetes-resources)
-    * [Mutation](https://github.com/nirmata/kyverno/wiki/Mutation)
+    * [Mutation](https://github.com/kyverno/kyverno/wiki/Mutation)
         * [Mutation Overlay](https://github.com/nirmata/kube-policy/wiki/Mutation-Overlay)
         * [Patch](https://github.com/nirmata/kyverno/wiki/Patch)
     * [Validation](https://github.com/nirmata/kube-policy/wiki/Validation)
