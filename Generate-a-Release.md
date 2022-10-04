@@ -1,13 +1,11 @@
 The release is automated with GitHub Action. Once a new tag is pushed, it will trigger the job to publish the release page, the docker images, the Helm Release, and CLI in Krew. 
 
 ## Generate a Release through Automated Jobs
-Follow these steps to generate a release:
+Follow these steps to generate a release (1.8.0+):
 
 - create a release branch on your forked repo
 - update `version` and `appVersion` in both [charts/kyverno/Chart.yaml](charts/kyverno/Chart.yaml) and [charts/kyverno-policies/Chart.yaml](charts/kyverno-policies/Chart.yaml), `appVersion` represents the default image tag
-- update label `app.kubernetes.io/version` in [config/release/labels.yaml](config/release/labels.yaml)
-- update image tag in [config/release/kustomization.yaml](config/release/kustomization.yaml)
-- run `make codegen-release`, it writes the install.yaml to `config/install.yaml` and `config/release/install.yaml`
+- run `make codegen-install`, it writes the install.yaml to `config/install.yaml`
 - run `make codegen-helm-all`, it updates Helm charts docs and CRDs
 - update release note in [CHANGELOG.md](https://github.com/kyverno/kyverno/blob/main/CHANGELOG.md) (optional)
 - check-in the changes and create a PR to merge to the upstream release branch
