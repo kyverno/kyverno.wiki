@@ -15,7 +15,12 @@ Follow these steps to generate a release (1.8.0+):
 ## Publish Helm Chart
 
 ### Publish Helm Chart Automatically
-Tag a particular commit with tag `helm-chart-v*`, for example, `helm-chart-v1.2.3`.
+1. Release the kyverno chart, tag a particular commit with the tag `kyverno-chart-*`, for example, `kyverno-chart-2.6.0`.
+1. Release the kyverno-policies chart, tag a particular commit with the tag `kyverno-policies-chart-*`, for example, `kyverno-policies-chart-2.6.0`.
+
+```
+git tag kyverno-chart-2.6.0 -m "tag kyverno-chart-2.6.0" -a
+```
 
 ### Publish Helm Release Manually
 
