@@ -32,3 +32,21 @@ On the `main` branch, run:
 Finally, add `kyverno-<version>.tgz` and `index.yaml` to branch `gh-page`, then push to upstream.
 
 
+### Push and sign install manifests to GHCR
+```
+# download install.yaml
+mkdir -p deploy
+curl -sL https://github.com/kyverno/kyverno/releases/download/v1.8.0/install.yaml > ./deploy/install.yaml
+
+# push the artifact
+flux push artifact oci://ghcr.io/kyverno/manifests/kyverno:v1.8.0 --path ./deploy/ --source=https://github.com/kyverno/kyverno --revision=v1.8.0 --creds flux:${GH_TOKEN}
+
+# go to Kyverno GItHub packages and make the repo public (REQUIRED by Cosgin)
+
+# sign the artifact
+COSIGN_EXPERIMENTAL=1 cosign sign ghcr.io/kyverno/manifests/kyverno:v1.8.0
+
+# you will be promoted to login, chose GitHub
+```
+
+Refer [here](https://github.com/kyverno/kyverno/pull/4895#issuecomment-1276056442) for details.
