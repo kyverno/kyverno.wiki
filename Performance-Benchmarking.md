@@ -51,9 +51,8 @@ helm install kyverno kyverno -n kyverno \
   --set extraArgs={--profile=true} \
   --set=metricsService.type=NodePort \
   --set=metricsService.nodePort=30539 \
-  --set replicaCount=3 
-  --set=resources.limits.memory=4Gi 
-  --set image.tag=v1.8.1
+  --set replicaCount=3 \
+  --set=resources.limits.memory=4Gi
 ```
 
 3. Set up Kyverno PSS policies 
