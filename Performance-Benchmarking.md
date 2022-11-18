@@ -45,7 +45,7 @@ nodes:
 2. Install Kyverno using Helm with serviceMonitor and profiling enabled:
 
 ```bash
-helm install kyverno kyverno -n kyverno \
+helm install kyverno kyverno/kyverno -n kyverno \
   --create-namespace \
   --set serviceMonitor.enabled=true \
   --set extraArgs={--profile=true} \
