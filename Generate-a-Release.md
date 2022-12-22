@@ -5,7 +5,7 @@ Follow these steps to generate a release (1.8.0+):
 
 - create a release branch on your forked repo
 - update `version` and `appVersion` in both [charts/kyverno/Chart.yaml](charts/kyverno/Chart.yaml) and [charts/kyverno-policies/Chart.yaml](charts/kyverno-policies/Chart.yaml), `appVersion` represents the default image tag
-- run `make codegen-install`, it writes the install.yaml to `config/install.yaml`
+- run `make codegen-manifest-install`, it writes the install.yaml to `config/install.yaml`
 - run `make codegen-helm-all`, it updates Helm charts docs and CRDs
 - update release note in [CHANGELOG.md](https://github.com/kyverno/kyverno/blob/main/CHANGELOG.md) (optional)
 - check-in the changes and create a PR to merge to the upstream release branch
