@@ -1,3 +1,7 @@
+**This Wiki is no longer maintained. 1.9 performance benchmarks are available at:**
+
+   https://docs.google.com/document/d/1zO_dryL1JH6oJ0-pIenzWw7edCzxj4ZD4go0PzzyMC8/edit#heading=h.vgquy8pasjoa
+
 # Performance Benchmarking
 
 We aim to build and publish the performance benchmarking results for Kyverno.
