@@ -4,7 +4,7 @@ The release is automated with GitHub Action. Once a new tag is pushed, it will t
 Follow these steps to generate a release (1.8.0+):
 
 - create a release branch on your forked repo
-- update `version` and `appVersion` in both [charts/kyverno/Chart.yaml](charts/kyverno/Chart.yaml) and [charts/kyverno-policies/Chart.yaml](charts/kyverno-policies/Chart.yaml), `appVersion` represents the default image tag
+- Update the Kyverno APP version and the Chart version in this command `APP_CHART_VERSION=v1.12.1-rc.1 KYVERNO_CHART_VERSION=3.2.1-rc.1 POLICIES_CHART_VERSION=3.2.1-rc.1 make codegen-helm-update-versions`
 - run `make codegen-manifest-install`, it writes the install.yaml to `config/install.yaml`
 - run `make codegen-helm-all`, it updates Helm charts docs and CRDs
 - update release note in [CHANGELOG.md](https://github.com/kyverno/kyverno/blob/main/CHANGELOG.md) (optional)
