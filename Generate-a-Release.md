@@ -1,3 +1,7 @@
+> [!WARNING]
+> This page is deprecated. For the latest release instructions, please refer to [release.md](https://github.com/nirmata/go-llm-apps/pull/712/changes#diff-1549f8d8c409de908d342190060c75ea78e222e437bc77c5b34229a291fd822eR123).
+
+
 The release is automated with GitHub Action. Once a new tag is pushed, it will trigger the job to publish the release page, the docker images, the Helm Release, and CLI in Krew. 
 
 ## Generate a Release through Automated Jobs
