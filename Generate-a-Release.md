@@ -1,56 +1,85 @@
-> [!WARNING]
-> This page is deprecated. For the latest release instructions, please refer to [release.md](https://github.com/kyverno/kyverno/blob/main/docs/dev/releases/create-a-release.md).
+> [!NOTE]
+> The canonical release instructions live in [docs/dev/releases/create-a-release.md](https://github.com/kyverno/kyverno/blob/main/docs/dev/releases/create-a-release.md). This page provides a step-by-step walkthrough as performed for the v1.19 releases.
 
+The release is automated with GitHub Actions. Once a release tag is pushed, the [release workflow](https://github.com/kyverno/kyverno/blob/main/.github/workflows/release.yaml) publishes the GitHub release page, container images, Helm charts, and the CLI in Krew — no further manual steps.
 
-The release is automated with GitHub Action. Once a new tag is pushed, it will trigger the job to publish the release page, the docker images, the Helm Release, and CLI in Krew. 
+## Prerequisites
 
-## Generate a Release through Automated Jobs
-Follow these steps to generate a release (1.8.0+):
+- Maintainer access to `kyverno/kyverno` (merge to `release-*`, push tags, edit repo Actions variables)
+- The release branch exists (e.g. `release-1.19`) with all intended cherry-picks merged
 
-- create a release branch on your forked repo
-- Update the Kyverno APP version and the Chart version in this command `APP_CHART_VERSION=v1.12.1-rc.1 KYVERNO_CHART_VERSION=3.2.1-rc.1 POLICIES_CHART_VERSION=3.2.1-rc.1 make codegen-helm-update-versions`
-- run `make codegen-manifest-install`, it writes the install.yaml to `config/install.yaml`
-- run `make codegen-helm-all`, it updates Helm charts docs and CRDs
-- update release note in [CHANGELOG.md](https://github.com/kyverno/kyverno/blob/main/CHANGELOG.md) (optional)
-- check-in the changes and create a PR to merge to the upstream release branch
-- collaborate with maintainers to merge the PR
-- tag the merged commit with `v1.2.3`, for example, to trigger the release process
+## 1. Freeze the release branch
 
-## Publish Helm Chart
+Set the repository Actions variable `FROZEN_BRANCHES` to the release branch (comma-separated list, e.g. `release-1.19`). The **Code freeze** check ([code-freeze.yaml](https://github.com/kyverno/kyverno/blob/main/.github/workflows/code-freeze.yaml)) will then fail on any PR targeting a frozen branch, blocking non-release changes.
 
-### Publish Helm Chart Automatically
-1. Release the kyverno chart, tag a particular commit with the tag `kyverno-chart-*`, for example, `kyverno-chart-2.6.0`.
-1. Release the kyverno-policies chart, tag a particular commit with the tag `kyverno-policies-chart-*`, for example, `kyverno-policies-chart-2.6.0`.
+## 2. Prepare the version-bump PR
 
-```
-git tag kyverno-chart-2.6.0 -m "tag kyverno-chart-2.6.0" -a
-```
+Work on a clean branch off the release branch tip. Note that chart versions differ from app versions (e.g. chart `3.9.0` ↔ app `v1.19.0`):
 
-### Publish Helm Release Manually
+```bash
+git worktree add .worktrees/cut-1.19.0 -b cut-1.19.0 upstream/release-1.19
+cd .worktrees/cut-1.19.0
 
-On the `main` branch, run:
-- `helm package ./charts/kyverno`, this will generate file `kyverno-<version>.tgz`
-- create a copy of [index.yaml](https://raw.githubusercontent.com/kyverno/kyverno/gh-pages/index.yaml), add it to the current main branch
-- `helm repo index --url https://kyverno.github.io/kyverno/ ./ --merge index.yaml`, this will merge new index to index.yaml
+# Bump all chart versions
+make codegen-helm-update-versions \
+  KYVERNO_CHART_VERSION=3.9.0 \
+  POLICIES_CHART_VERSION=3.9.0 \
+  APP_CHART_VERSION=v1.19.0
 
-Finally, add `kyverno-<version>.tgz` and `index.yaml` to branch `gh-page`, then push to upstream.
-
-
-### Push and sign install manifests to GHCR
-```
-# download install.yaml
-mkdir -p deploy
-curl -sL https://github.com/kyverno/kyverno/releases/download/v1.8.0/install.yaml > ./deploy/install.yaml
-
-# push the artifact
-flux push artifact oci://ghcr.io/kyverno/manifests/kyverno:v1.8.0 --path ./deploy/ --source=https://github.com/kyverno/kyverno --revision=v1.8.0 --creds flux:${GH_TOKEN}
-
-# go to Kyverno GItHub packages and make the repo public (REQUIRED by Cosgin)
-
-# sign the artifact
-COSIGN_EXPERIMENTAL=1 cosign sign ghcr.io/kyverno/manifests/kyverno:v1.8.0
-
-# you will be promoted to login, chose GitHub
+# Regenerate chart READMEs
+make codegen-helm-docs
 ```
 
-Refer [here](https://github.com/kyverno/kyverno/pull/4895#issuecomment-1276056442) for details.
+Create **commit 1** — `chore: cut release v1.19.0` (Chart.yaml + README changes; use `git commit -s` for DCO).
+
+```bash
+# Regenerate Chart.lock (updates subchart dependency versions + digest)
+make helm-setup-dependency-charts
+```
+
+Create **commit 2** — `chore: update Chart.lock for v1.19.0`.
+
+## 3. Open the release PR
+
+Open a PR from your fork against the upstream release branch (examples: [#17209](https://github.com/kyverno/kyverno/pull/17209) for v1.19.0-rc.4, [#17238](https://github.com/kyverno/kyverno/pull/17238) for v1.19.0).
+
+Expected files changed: `charts/*/Chart.yaml`, `charts/*/README.md`, `charts/kyverno/Chart.lock`.
+
+> [!IMPORTANT]
+> The **Code freeze** check will fail on this PR by design. Merge as admin, or temporarily lift `FROZEN_BRANCHES`.
+
+## 4. Tag the release
+
+After the PR merges, tag the **release branch tip** and push all three tags. The `v*` tag triggers the release workflow; the `kyverno-chart-*` and `kyverno-policies-chart-*` tags trigger the [helm-release workflow](https://github.com/kyverno/kyverno/blob/main/.github/workflows/helm-release.yaml) (chart tag pushes are serialized via a concurrency group, so both can be pushed together):
+
+```bash
+git fetch upstream release-1.19
+git tag v1.19.0 upstream/release-1.19
+git tag kyverno-chart-3.9.0 upstream/release-1.19
+git tag kyverno-policies-chart-3.9.0 upstream/release-1.19
+git push upstream v1.19.0 kyverno-chart-3.9.0 kyverno-policies-chart-3.9.0
+```
+
+## 5. Verify
+
+- Release workflow run is green; GitHub release created with artifacts, SBOMs, and signatures
+- Chart appears in the Helm repo:
+  ```bash
+  helm repo update
+  helm search repo kyverno --versions | head
+  ```
+- Smoke-test an upgrade from the previous minor on a KinD cluster: fresh install of the old chart, `helm upgrade` to the new one, then check that all controllers roll, the CRD stored-version migration hook completes, and existing policies still enforce
+
+### Recovering a failed chart publish
+
+If a chart tag exists but the package is missing from the [Helm repo index](https://kyverno.github.io/kyverno/index.yaml):
+
+1. **Re-run the failed workflow** from the GitHub Actions UI (`helm-release` workflow, failed `create-release` job), or
+2. **Use workflow dispatch** (Actions → helm-release → Run workflow) with `chart`, `version`, and `ref` (the release tag), or
+3. **Manual publish** (last resort): see [create-a-release.md](https://github.com/kyverno/kyverno/blob/main/docs/dev/releases/create-a-release.md#publish-helm-release-manually)
+
+## 6. Post-release
+
+- Unfreeze if appropriate (clear or update `FROZEN_BRANCHES`)
+- Cherry-pick release docs to the website's release branch (e.g. `release-1-19-0` — note the dashes)
+- Announce the release
