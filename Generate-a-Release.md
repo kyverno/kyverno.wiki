@@ -1,1 +1,1 @@
-See: https://docs.google.com/document/d/1fvu49I6jeOUqsW9ObENiEFIeTqroef8wsDJNSVf-6CQ/edit?tab=t.0
+See: https://github.com/kyverno/kyverno/blob/main/docs/dev/releases/create-a-release.md#optional-pre-tag-validation
